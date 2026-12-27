@@ -1,9 +1,11 @@
 import { ProductService } from "../services/product.service.js";
 
-const formatError = (error) => ({
-  status: error.status || 500,
-  body: { error: error.message || "Error interno del servidor" },
-});
+const formatError = (error) => {
+  if (error.status) return { status: error.status, body: { error: error.message } };
+  // El detalle solo va a los logs: puede contener datos internos del proyecto.
+  console.error("Error en productos:", error);
+  return { status: 500, body: { error: "Error interno del servidor" } };
+};
 
 export const getProducts = async (req, res) => {
   try {

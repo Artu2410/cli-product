@@ -1,25 +1,23 @@
-import dotenv from "dotenv";
-dotenv.config();
+import "dotenv/config";
+import { cert, initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
 
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-import { getFirestore } from "firebase/firestore";
+const readServiceAccount = () => {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
+  if (!raw) throw new Error("Falta la variable de entorno FIREBASE_SERVICE_ACCOUNT.");
 
-// Your web app's Firebase configuration
-const firebaseConfig = {
-  apiKey: process.env.FIREBASE_API_KEY,
-  authDomain: process.env.FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.FIREBASE_PROJECT_ID,
-  storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.FIREBASE_APP_ID,
+  try {
+    return JSON.parse(raw);
+  } catch {
+    // El error original puede incluir parte de la clave: no se propaga.
+    throw new Error("FIREBASE_SERVICE_ACCOUNT no contiene un JSON válido.");
+  }
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+let db;
 
-const db = getFirestore(app);
-
-export default db;
+// Se conecta en el primer uso: si falta la clave fallan los productos, no toda la API.
+export const getDb = () => {
+  db ??= getFirestore(initializeApp({ credential: cert(readServiceAccount()) }));
+  return db;
+};
