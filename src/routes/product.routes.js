@@ -6,15 +6,15 @@ import {
   updateProduct,
   deleteProduct,
 } from "../controllers/product.controller.js";
-import { verifyToken } from "../middlewares/auth.middleware.js";
+import { requireAdmin, verifyToken } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
 // Prefijo: /api/products
 router.get("/", getProducts);
 router.get("/:id", getProductById);
-router.post("/", verifyToken, createProduct);
-router.put("/:id", verifyToken, updateProduct);
-router.delete("/:id", verifyToken, deleteProduct);
+router.post("/", verifyToken, requireAdmin, createProduct);
+router.put("/:id", verifyToken, requireAdmin, updateProduct);
+router.delete("/:id", verifyToken, requireAdmin, deleteProduct);
 
 export default router;
