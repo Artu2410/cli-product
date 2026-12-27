@@ -1,9 +1,7 @@
-import dotenv from "dotenv";
-dotenv.config();
+import "./src/config/env.js";
 
 import express from "express";
 import cors from "cors";
-import bodyParser from "body-parser";
 import productsRouter from "./src/routes/product.routes.js";
 import usersRouter from "./src/routes/users.router.js";
 import authRouter from "./src/routes/auth.router.js";
@@ -11,8 +9,8 @@ import authRouter from "./src/routes/auth.router.js";
 
 const app = express();
 
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
 app.get("/", (req, res) => {

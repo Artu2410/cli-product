@@ -1,40 +1,27 @@
+import { env } from "../config/env.js";
+import { verifyPassword } from "../utils/password.js";
 import { generateToken } from "../utils/token.generator.js";
 
-const default_user = {
-  id: 1,
-  name: "User",
-  email: "user@email.com",
-  password: "strongPass123",
-  admin: true,
-};
-
 export const login = (req, res) => {
-    console.log(req.body);
+  const { email, password } = req.body ?? {};
 
-    const { email, password } = req.body;
+  if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
+    return res.status(400).json({ error: "Email y password son requeridos" });
+  }
 
-    if (!email || !password) {
-      return res.status(400).json({ error: "Email y password son requeridos" });
-    }
+  // Se comprueba siempre la contraseña para que el tiempo de respuesta no delate el email.
+  const passwordOk = verifyPassword(password, env.adminPasswordHash);
+  const emailOk = email.trim().toLowerCase() === env.adminEmail;
 
-    if (email !== default_user.email || password !== default_user.password) {
-      return res.status(401).json({ error: "Credenciales inválidas" });
-    }
+  if (!emailOk || !passwordOk) {
+    return res.status(401).json({ error: "Credenciales inválidas" });
+  }
 
-    const token = generateToken({
-      id: default_user.id,
-      email: default_user.email,
-      admin: default_user.admin,
-    });
+  const user = { id: 1, name: "Administrador", email: env.adminEmail, admin: true };
 
-    return res.json({
-      message: "Login exitoso",
-      token,
-      user: {
-        id: default_user.id,
-        name: default_user.name,
-        email: default_user.email,
-        admin: default_user.admin,
-      },
-    });
+  return res.json({
+    message: "Login exitoso",
+    token: generateToken(user),
+    user,
+  });
 };

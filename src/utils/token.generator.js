@@ -1,20 +1,8 @@
-import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
+import { env } from "../config/env.js";
 
-dotenv.config();
-
-export const generateToken = (userData) => {
-    const payload = {
-        id: userData.id,
-        email: userData.email,
-        admin: userData.admin,
-    };
-
-    const secret = process.env.JWT_SECRET || "default_jwt_secret";
-    const options = {
-        expiresIn: "1h",
-    };
-
-    return jwt.sign(payload, secret, options);
-};
-
+export const generateToken = ({ id, email, admin }) =>
+  jwt.sign({ id, email, admin }, env.jwtSecret, {
+    algorithm: "HS256",
+    expiresIn: "1h",
+  });

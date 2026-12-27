@@ -17,7 +17,9 @@ npm install
 
 ```env
 PORT=3000
-JWT_SECRET=ClaveSuperSecretaDeTechLab2026
+JWT_SECRET=
+ADMIN_EMAIL=
+ADMIN_PASSWORD_HASH=
 
 FIREBASE_API_KEY=tu_api_key_aqui
 FIREBASE_AUTH_DOMAIN=tu-proyecto.firebaseapp.com
@@ -27,11 +29,18 @@ FIREBASE_MESSAGING_SENDER_ID=tu_sender_id
 FIREBASE_APP_ID=tu_app_id
 ```
 
+- `JWT_SECRET`: al menos 32 caracteres aleatorios. Puedes generarlo con `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+- `ADMIN_EMAIL` y `ADMIN_PASSWORD_HASH`: datos del administrador. Genera el hash con `npm run hash-password`.
+
+El servidor no arranca si falta alguna de estas tres variables. No subas nunca el archivo `.env`.
+
 ## Scripts
 
 ```bash
 npm run start
 npm run seed:products
+npm run hash-password
+npm test
 ```
 
 - `npm run start`: inicia el servidor en `localhost:3000`
@@ -197,8 +206,8 @@ body:
 
 ```json
 {
-  "email": "user@email.com",
-  "password": "strongPass123"
+  "email": "<ADMIN_EMAIL>",
+  "password": "<tu contraseña>"
 }
 ```
 
@@ -210,8 +219,8 @@ response:
   "token": "<jwt>",
   "user": {
     "id": 1,
-    "name": "User",
-    "email": "user@email.com",
+    "name": "Administrador",
+    "email": "<ADMIN_EMAIL>",
     "admin": true
   }
 }
