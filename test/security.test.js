@@ -6,6 +6,7 @@ import { hashPassword } from "../src/utils/password.js";
 const PASSWORD = "clave-solo-para-pruebas";
 const SECRET = "x".repeat(40);
 Object.assign(process.env, {
+  VERCEL: "1",
   JWT_SECRET: SECRET,
   ADMIN_EMAIL: "admin@example.test",
   ADMIN_PASSWORD_HASH: hashPassword(PASSWORD),
@@ -77,4 +78,11 @@ test("limita los intentos de login", async () => {
     status = (await login("admin@example.test", "incorrecta")).status;
   }
   assert.equal(status, 429);
+
+  const otherIp = await fetch(base + "/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.7" },
+    body: JSON.stringify({ email: "admin@example.test", password: PASSWORD }),
+  });
+  assert.equal(otherIp.status, 200, "otra IP no debe quedar bloqueada");
 });

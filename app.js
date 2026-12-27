@@ -9,6 +9,9 @@ import authRouter from "./src/routes/auth.router.js";
 
 const app = express();
 
+// En Vercel la IP real llega en X-Forwarded-For; sin esto todos compartirían el límite de login.
+if (process.env.VERCEL) app.set("trust proxy", 1);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
