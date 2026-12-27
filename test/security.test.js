@@ -10,9 +10,6 @@ Object.assign(process.env, {
   JWT_SECRET: SECRET,
   ADMIN_EMAIL: "admin@example.test",
   ADMIN_PASSWORD_HASH: hashPassword(PASSWORD),
-  FIREBASE_API_KEY: "prueba",
-  FIREBASE_PROJECT_ID: "prueba",
-  FIREBASE_APP_ID: "prueba",
 });
 
 let server;
@@ -26,8 +23,6 @@ before(async () => {
 after(() => {
   server.close();
   server.closeAllConnections();
-  // Firestore deja conexiones abiertas aunque no se use.
-  setTimeout(() => process.exit(), 100).unref();
 });
 
 const post = (path, body, token) =>

@@ -21,18 +21,17 @@ JWT_SECRET=
 ADMIN_EMAIL=
 ADMIN_PASSWORD_HASH=
 
-FIREBASE_API_KEY=tu_api_key_aqui
-FIREBASE_AUTH_DOMAIN=tu-proyecto.firebaseapp.com
-FIREBASE_PROJECT_ID=tu-proyecto-id
-FIREBASE_STORAGE_BUCKET=tu-proyecto.appspot.com
-FIREBASE_MESSAGING_SENDER_ID=tu_sender_id
-FIREBASE_APP_ID=tu_app_id
+FIREBASE_SERVICE_ACCOUNT='{"type":"service_account", ...}'
 ```
 
 - `JWT_SECRET`: al menos 32 caracteres aleatorios. Puedes generarlo con `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
 - `ADMIN_EMAIL` y `ADMIN_PASSWORD_HASH`: datos del administrador. Genera el hash con `npm run hash-password`.
 
-El servidor no arranca si falta alguna de estas tres variables. No subas nunca el archivo `.env`.
+- `FIREBASE_SERVICE_ACCOUNT`: clave de la cuenta de servicio. En Firebase: Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada. Pega el contenido completo del archivo JSON.
+
+La clave da acceso total a la base de datos y se salta las reglas de Firestore. Mantén las reglas cerradas: la API no las necesita abiertas.
+
+El servidor no arranca si falta alguna de las tres primeras variables. Sin `FIREBASE_SERVICE_ACCOUNT` arranca, pero fallan los productos. No subas nunca el archivo `.env`.
 
 ## Scripts
 

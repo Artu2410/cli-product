@@ -6,7 +6,13 @@ import {
   deleteProduct,
 } from "../models/Product.js";
 
-const isValidId = (id) => typeof id === "string" && id.trim().length > 0;
+// La cuenta de servicio se salta las reglas de Firestore: un ID con "/" llegaría a otros documentos.
+const isValidId = (id) =>
+  typeof id === "string" &&
+  id.trim().length > 0 &&
+  !id.includes("/") &&
+  !/^(\.{1,2}|__.*__)$/.test(id) &&
+  Buffer.byteLength(id) <= 1500;
 
 export const ProductService = {
   async getAllProducts() {

@@ -1,7 +1,4 @@
-import db from "../config/firebase.js";
-import { collection, addDoc } from "firebase/firestore";
-
-const productsCollection = collection(db, "products");
+import { createProduct } from "../models/Product.js";
 
 const productsSeeders = [
   {
@@ -29,7 +26,7 @@ const productsSeeders = [
 
 const createProducts = async () => {
   for (const product of productsSeeders) {
-    await addDoc(productsCollection, product);
+    await createProduct(product);
   }
 };
 
